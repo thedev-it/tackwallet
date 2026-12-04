@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Tokens « Nuit » — source de vérité : docs/design-system.md
+   Aucune couleur littérale ne doit apparaître dans un composant :
+   on utilise les rôles (bg, surface, border, text, muted, primary,
+   on-primary, accent, accent-fill, warning, danger).
+------------------------------------------------------------------- */
+
+:root {
+  --c-bg: #0e1220;
+  --c-surface: #1a2036;
+  --c-border: #2a3250;
+  --c-text: #f2f4ff;
+  --c-muted: #a3abc8;
+  --c-primary: #7c8cff;
+  --c-on-primary: #0e1220;
+  --c-accent: #3ddba4;
+  --c-accent-fill: #3ddba4;
+  --c-warning: #ffb84d;
+  --c-danger: #ff7a8a;
+  /* Repères de portefeuille : identiques dans les deux thèmes, jamais de logos. */
+  --c-dot-airtel: #e8443a;
+  --c-dot-mtn: #ffcb05;
+  --c-dot-cash: #6f7fa8;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --c-bg: #f4f6ff;
+  --c-surface: #ffffff;
+  --c-border: #dde2f5;
+  --c-text: #151a33;
+  --c-muted: #5a6388;
+  --c-primary: #4f5fe0;
+  --c-on-primary: #ffffff;
+  --c-accent: #087a58;
+  --c-accent-fill: #1fbf8a;
+  --c-warning: #9a5b00;
+  --c-danger: #c23a4d;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --c-bg: #f4f6ff;
+    --c-surface: #ffffff;
+    --c-border: #dde2f5;
+    --c-text: #151a33;
+    --c-muted: #5a6388;
+    --c-primary: #4f5fe0;
+    --c-on-primary: #ffffff;
+    --c-accent: #087a58;
+    --c-accent-fill: #1fbf8a;
+    --c-warning: #9a5b00;
+    --c-danger: #c23a4d;
+    color-scheme: light;
+  }
+}
+
+/* `inline` : les utilitaires générés pointent vers var(--c-*), ce qui permet
+   de changer de thème à l'exécution sans reconstruire le CSS. */
+@theme inline {
+  --font-sans: var(--font-space-grotesk), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-border: var(--c-border);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-accent: var(--c-accent);
+  --color-accent-fill: var(--c-accent-fill);
+  --color-warning: var(--c-warning);
+  --color-danger: var(--c-danger);
+  --color-dot-airtel: var(--c-dot-airtel);
+  --color-dot-mtn: var(--c-dot-mtn);
+  --color-dot-cash: var(--c-dot-cash);
+
+  --text-display: 34px;
+  --text-display--line-height: 40px;
+  --text-display--font-weight: 700;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --text-title--font-weight: 700;
+  --text-heading: 16px;
+  --text-heading--line-height: 22px;
+  --text-heading--font-weight: 600;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

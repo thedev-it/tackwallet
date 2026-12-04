@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trackwall
+      POSTGRES_PASSWORD: trackwall
+      POSTGRES_DB: trackwall
+    ports:
+      - "5432:5432"
+    volumes:
+      - trackwall-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trackwall -d trackwall"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://trackwall:trackwall@db:5432/trackwall?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET est requis}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    command: sh -c "npx prisma migrate deploy && npm start"
+
+volumes:
+  trackwall-db:
