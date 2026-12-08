@@ -7,7 +7,7 @@ import { signIn, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fieldErrorsFrom, readField, type FormState } from "@/lib/form";
 import { hashPassword } from "@/lib/password";
-import { checkLoginAllowed } from "@/lib/rate-limit";
+import { checkLoginAllowed, LOGIN_MAX_FAILURES } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/lib/session";
 import { DEFAULT_CATEGORIES } from "@/features/categories/defaults";
 import { signInSchema, signUpSchema } from "./schema";
@@ -100,7 +100,8 @@ export async function loginAction(
   const gate = await checkLoginAllowed(email);
   if (!gate.allowed) {
     return {
-      error: `Trop de tentatives. Réessaie dans ${gate.minutesLeft} minute${gate.minutesLeft > 1 ? "s" : ""}.`,
+      blockedMinutes: gate.minutesLeft,
+      error: `Tu as fait ${LOGIN_MAX_FAILURES} essais. Réessaie dans ${gate.minutesLeft} minute${gate.minutesLeft > 1 ? "s" : ""}.`,
     };
   }
 
@@ -108,7 +109,7 @@ export async function loginAction(
     await signIn("credentials", { email, password, redirect: false });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: GENERIC_CREDENTIALS_ERROR };
+      return { fieldErrors: { email: [GENERIC_CREDENTIALS_ERROR] } };
     }
     throw error;
   }

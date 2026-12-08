@@ -25,7 +25,7 @@ export const initialBalanceSchema = z
   .trim()
   .transform((value) => value.replace(/[\s\u00A0\u202F]/g, ""))
   .refine((value) => value.length > 0, "Indique un solde initial (0 si le compte est vide).")
-  .refine((value) => /^\d+$/.test(value), "Le solde initial doit être un nombre entier de FCFA.")
+  .refine((value) => /^\d+$/.test(value), "Saisis un montant entier supérieur ou égal à 0")
   .transform((value) => Number(value))
   .refine((value) => Number.isSafeInteger(value), "Ce montant est trop élevé.");
 

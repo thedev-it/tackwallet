@@ -3,6 +3,7 @@ import type { ZodError } from "zod";
 /** État renvoyé par toutes les Server Actions utilisées avec `useActionState`. */
 export type FormState = {
   error?: string;
+  blockedMinutes?: number;
   fieldErrors?: Record<string, string[]>;
 };
 

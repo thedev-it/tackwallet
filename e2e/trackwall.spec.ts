@@ -16,8 +16,8 @@ async function register(page: Page, email: string): Promise<void> {
 
 async function setupAirtelWallet(page: Page, initialBalance: string): Promise<void> {
   await page.getByRole("checkbox", { name: /Airtel Money/ }).check();
-  await page.getByLabel("Solde actuel (FCFA)").fill(initialBalance);
-  await page.getByRole("button", { name: "Enregistrer mes portefeuilles" }).click();
+  await page.getByLabel("Solde initial").fill(initialBalance);
+  await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page).toHaveURL(/ok=portefeuilles/);
 }
 
@@ -36,7 +36,7 @@ test("inscription → portefeuilles → dépense → solde exact → déconnexio
 
   // US-05 : le solde initial est affiché, sans transaction dans l'historique.
   await expect(page.getByText(/50\s000\sFCFA/)).toBeVisible();
-  await expect(page.getByText("Aucune transaction pour l'instant.")).toBeVisible();
+  await expect(page.getByText("Rien à afficher pour l'instant")).toBeVisible();
 
   // US-07 : saisie rapide d'une dépense.
   await page.getByRole("link", { name: "Ajouter une transaction" }).click();
@@ -88,7 +88,7 @@ test("isolation : un utilisateur ne voit ni ne modifie les données d'un autre",
 
   // Bob ne voit aucune transaction d'Alice.
   await pageB.getByRole("link", { name: "Historique" }).click();
-  await expect(pageB.getByText("Aucune transaction pour l'instant.")).toBeVisible();
+  await expect(pageB.getByText("Aucune transaction")).toBeVisible();
   await expect(pageB.getByText(/7\s777\sFCFA/)).toHaveCount(0);
 
   // La transaction d'Alice répond 404 pour Bob.
@@ -107,5 +107,5 @@ test("connexion : message générique puis blocage après 5 échecs", async ({ p
   }
 
   await login(page, email, "mauvais-mot-de-passe");
-  await expect(page.getByText(/Trop de tentatives/)).toBeVisible();
+  await expect(page.getByText(/Connexion temporairement bloquée/)).toBeVisible();
 });

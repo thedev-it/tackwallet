@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Notice } from "@/components/ui/notice";
 import { secondaryButtonClass } from "@/components/ui/styles";
+import { formatDayGroupLabel, toDateInputValue } from "@/lib/dates";
 import { loadMoreTransactionsAction } from "../load-more-action";
 import type { TransactionListItem } from "../queries";
 import { TransactionRow } from "./transaction-row";
@@ -13,12 +14,43 @@ type TransactionListProps = {
   initialCursor: string | null;
 };
 
+type DayGroup = {
+  key: string;
+  label: string;
+  items: TransactionListItem[];
+};
+
 export function TransactionList({ initialItems, initialCursor }: TransactionListProps) {
   const [items, setItems] = useState<TransactionListItem[]>(initialItems);
   const [cursor, setCursor] = useState<string | null>(initialCursor);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const groups = useMemo<DayGroup[]>(() => {
+    const grouped: DayGroup[] = [];
+    const byKey = new Map<string, DayGroup>();
+
+    for (const transaction of items) {
+      const occurredDate = new Date(transaction.occurredAt);
+      const key = toDateInputValue(occurredDate);
+      let group = byKey.get(key);
+
+      if (!group) {
+        group = {
+          key,
+          label: formatDayGroupLabel(occurredDate),
+          items: [],
+        };
+        byKey.set(key, group);
+        grouped.push(group);
+      }
+
+      group.items.push(transaction);
+    }
+
+    return grouped;
+  }, [items]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || loading) return;
@@ -53,22 +85,27 @@ export function TransactionList({ initialItems, initialCursor }: TransactionList
   }, [cursor, loadMore]);
 
   return (
-    <div>
-      <ul>
-        {items.map((transaction) => (
-          <li key={transaction.id}>
-            <TransactionRow transaction={transaction} />
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-6">
+      {groups.map((group) => (
+        <section key={group.key} aria-label={group.label} className="space-y-2">
+          <h2 className="text-caption font-medium text-muted">{group.label}</h2>
+          <ul className="rounded-md border border-border bg-surface px-4 [&>li:last-child>a]:border-b-0">
+            {group.items.map((transaction) => (
+              <li key={transaction.id}>
+                <TransactionRow transaction={transaction} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {error ? (
-        <div className="mt-3">
+        <div>
           <Notice tone="danger">{error}</Notice>
         </div>
       ) : null}
 
-      <div ref={sentinelRef} className="pt-4">
+      <div ref={sentinelRef} className="pt-2">
         {cursor ? (
           <button
             type="button"

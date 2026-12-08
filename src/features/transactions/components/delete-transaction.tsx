@@ -22,7 +22,7 @@ export function DeleteTransaction({ transactionId }: { transactionId: string }) 
       <p className="text-caption text-muted">
         Supprimer cette transaction ? Le solde du portefeuille sera recalculé.
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         <button type="button" onClick={() => setConfirming(false)} className={secondaryButtonClass}>
           Annuler
         </button>

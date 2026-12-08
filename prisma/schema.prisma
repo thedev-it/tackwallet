@@ -26,6 +26,18 @@ enum CategoryKind {
   INCOME
 }
 
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
 model User {
   id             String   @id @default(cuid())
   email          String   @unique // toujours en minuscules
@@ -84,6 +96,8 @@ model Transaction {
   occurredAt DateTime // date de l'opération, en UTC
   // Clé d'idempotence générée par le formulaire : un double appui ne crée qu'une seule ligne.
   requestId  String
+  // Lien optionnel vers une transaction récurrente génératrice
+  recurringId String?
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
@@ -97,6 +111,48 @@ model Transaction {
   @@map("transactions")
 }
 
+// Modèle de objectif d'épargne
+model Goal {
+  id            String     @id @default(cuid())
+  userId        String
+  name          String
+  targetAmount  Int
+  currentAmount Int      @default(0)
+  deadline      DateTime?
+  status        GoalStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("goals")
+}
+
+// Modèle de transaction récurrente
+model RecurringTransaction {
+  id              String            @id @default(cuid())
+  userId          String
+  walletId        String?
+  categoryId      String?
+  type            TransactionType
+  amount          Int               // entier FCFA strictement positif
+  frequency       RecurrenceFrequency
+  startDate       DateTime
+  endDate         DateTime?
+  lastGeneratedAt DateTime?
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet   Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, isActive])
+  @@map("recurring_transactions")
+}
+
 // Limitation de débit de la connexion : 5 échecs en 15 minutes, puis blocage 15 minutes.
 model LoginAttempt {
   email        String    @id
@@ -106,3 +162,4 @@ model LoginAttempt {
 
   @@map("login_attempts")
 }
+

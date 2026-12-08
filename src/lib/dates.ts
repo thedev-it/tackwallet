@@ -34,3 +34,45 @@ export function toDateInputValue(date: Date): string {
 export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }
+
+const dayMonthFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  day: "numeric",
+  month: "long",
+});
+
+const dayMonthYearFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: APP_TIME_ZONE,
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const date = parseDateOnly(dateKey);
+  date.setUTCDate(date.getUTCDate() + deltaDays);
+  return toDateInputValue(date);
+}
+
+/** Ex. « Aujourd'hui · 12 décembre », « Hier · 11 décembre » ou « 10 décembre 2026 ». */
+export function formatDayGroupLabel(date: Date, now: Date = new Date()): string {
+  const key = toDateInputValue(date);
+  const todayKey = todayInAppZone(now);
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+
+  if (key === todayKey) return `Aujourd'hui · ${dayMonthFormatter.format(date)}`;
+  if (key === yesterdayKey) return `Hier · ${dayMonthFormatter.format(date)}`;
+  return dayMonthYearFormatter.format(date);
+}
+
+/** Ex. « Aujourd'hui », « Hier » ou « 12 décembre » pour la carte Date du formulaire. */
+export function formatRelativeDateInput(dateKey: string, now: Date = new Date()): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey;
+  const todayKey = todayInAppZone(now);
+  const yesterdayKey = shiftDateKey(todayKey, -1);
+  const date = parseDateOnly(dateKey);
+
+  if (dateKey === todayKey) return "Aujourd'hui";
+  if (dateKey === yesterdayKey) return "Hier";
+  return dayMonthFormatter.format(date);
+}

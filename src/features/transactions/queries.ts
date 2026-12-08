@@ -21,12 +21,36 @@ export type TransactionPage = {
 /** Tri : date de l'opération, puis heure de création (US-09). */
 export async function listTransactions(
   userId: string,
-  options: { cursor?: string | null; take?: number } = {},
+  options: {
+    cursor?: string | null;
+    take?: number;
+    walletId?: string;
+    categoryId?: string;
+    startDate?: string;
+    endDate?: string;
+  } = {},
 ): Promise<TransactionPage> {
   const take = options.take ?? TRANSACTIONS_PAGE_SIZE;
+  const where: any = { userId };
+
+  if (options.walletId) {
+    where.walletId = options.walletId;
+  }
+  if (options.categoryId) {
+    where.categoryId = options.categoryId;
+  }
+  if (options.startDate || options.endDate) {
+    where.occurredAt = {};
+    if (options.startDate) {
+      where.occurredAt.gte = options.startDate;
+    }
+    if (options.endDate) {
+      where.occurredAt.lte = options.endDate;
+    }
+  }
 
   const rows = await db.transaction.findMany({
-    where: { userId },
+    where,
     orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
     take: take + 1,
     ...(options.cursor ? { cursor: { id: options.cursor }, skip: 1 } : {}),
